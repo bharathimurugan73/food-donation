@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>From Excess to Access — Home</title>
+    <link rel="stylesheet" href="home.css" />
+    <style>
+      body {
+        margin: 0;
+        font-family: "Poppins", sans-serif;
+        background-color: #fffaf2;
+        color: #333;
+      }
+
+      /* Navbar */
+      header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        background: #0077cc;
+        color: white;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1em 2em;
+        z-index: 1000;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      }
+
+      .logo {
+        font-size: 1.5rem;
+        font-weight: bold;
+      }
+
+      nav ul {
+        list-style: none;
+        display: flex;
+        gap: 1.5em;
+        margin: 0;
+        padding: 0;
+        align-items: center;
+      }
+
+      nav a {
+        color: white;
+        text-decoration: none;
+        font-weight: 500;
+        cursor: pointer;
+      }
+
+      nav a.active {
+        text-decoration: underline;
+        color: #f8b400;
+      }
+
+      /* Login Button */
+      .login-btn {
+        background-color: #f8b400;
+        color: #fff;
+        padding: 8px 16px;
+        border-radius: 6px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: background-color 0.3s;
+      }
+
+      .login-btn:hover {
+        background-color: #cf9400;
+      }
+
+      /* Sections */
+      section {
+        display: none;
+        padding: 6em 2em 2em 2em;
+        min-height: 100vh;
+      }
+      section.active {
+        display: block;
+      }
+
+      /* Hero */
+      .hero {
+        background-color: #fffaf2;
+        color: #333;
+        text-align: center;
+      }
+
+      .hero h1 {
+        color: #e67e22;
+        font-size: 3em;
+        margin-bottom: 1em;
+      }
+      .hero p {
+        color: #555;
+        margin-bottom: 2em;
+        font-size: 1.2em;
+      }
+      .hero .btn {
+        background-color: #e67e22;
+        color: #fff;
+        padding: 12px 28px;
+        border-radius: 8px;
+        text-decoration: none;
+        display: inline-block;
+        cursor: pointer;
+      }
+      .hero .btn:hover {
+        background-color: #cf6d18;
+      }
+
+      .hero-image img {
+        margin-top: 2em;
+        max-width: 100%;
+        border-radius: 12px;
+      }
+
+      /* About paragraph */
+      #aboutText {
+        display: none;
+        margin-top: 2em;
+        text-align: left;
+        max-width: 800px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+      /* Gallery */
+      .gallery-images {
+        
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        margin-top: 1em;
+      }
+
+      .gallery-images img {
+        margin: 0.5em;
+        width: 1200px;
+        height: 500px;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        object-fit: cover;
+        transition: transform 0.3s;
+      }
+
+      .gallery-images img:hover {
+        transform: scale(1.05);
+      }
+
+      footer {
+        text-align: center;
+        padding: 2em;
+        background-color: #f7f7f7;
+        color: #777;
+        font-size: 14px;
+        margin-top: 2em;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="logo">🍱 From Excess to Access</div>
+      <nav>
+        <ul>
+          <li><a href="#" data-target="home" class="active">Home</a></li>
+          <li><a href="#" data-target="about">About</a></li>
+          <li><a href="#" data-target="gallery">Gallery</a></li>
+          <li><a href="#" data-target="contact">Contact</a></li>
+          <li><a href="index.html" class="login-btn">Login</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero active">
+      <h1>Food Donation</h1>
+      <p>
+        Join our mission to share excess food with those in need. Together, we
+        can reduce food waste and spread kindness.
+      </p>
+      <a href="#" class="btn" id="learnMoreBtn">Learn More</a>
+      <div class="hero-image">
+        <img src="image/donation.jpg" alt="Food donation illustration" />
+      </div>
+
+      <!-- About paragraph -->
+      <div id="aboutText">
+        <h2>About Our Website</h2>
+        <p>
+          From Excess to Access connects donors and receivers through our web
+          platform. Donors such as restaurants or event organizers can quickly
+          list excess food, and registered NGOs or shelters can claim and
+          distribute it efficiently.
+        </p>
+      </div>
+    </section>
+
+    <!-- Gallery Section -->
+    <section id="gallery">
+      <h2>Gallery</h2>
+      <p>Take a look at our recent food donation drives!</p>
+      <div class="gallery-images">
+        <img src="image/donation1.jpg" alt="Donation 1" />
+        <img src="image/donation2.jpg" alt="Donation 2" />
+        <img src="image/donation3.jpg" alt="Donation 3" />
+      </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact">
+      <h2>Contact Us</h2>
+      <p>Email: <strong>info@fromexcesstoaccess.org</strong></p>
+      <p>Phone: +91 98765 43210</p>
+    </section>
+
+    <footer>© 2025 From Excess to Access — All Rights Reserved</footer>
+
+    <script>
+      const navLinks = document.querySelectorAll("nav a[data-target]");
+      const homeSection = document.getElementById("home");
+      const aboutText = document.getElementById("aboutText");
+      const gallery = document.getElementById("gallery");
+      const contact = document.getElementById("contact");
+
+      function hideAllSections() {
+        homeSection.style.display = "none";
+        aboutText.style.display = "none";
+        gallery.style.display = "none";
+        contact.style.display = "none";
+      }
+
+      // Navbar click
+      navLinks.forEach((link) => {
+        link.addEventListener("click", (e) => {
+          e.preventDefault();
+          const target = link.getAttribute("data-target");
+          if (!target) return; // Skip for Login button
+
+          navLinks.forEach((l) => l.classList.remove("active"));
+          link.classList.add("active");
+
+          hideAllSections();
+
+          if (target === "home") {
+            homeSection.style.display = "block";
+          } else if (target === "about") {
+            homeSection.style.display = "block";
+            aboutText.style.display = "block";
+          } else if (target === "gallery") {
+            gallery.style.display = "block";
+          } else if (target === "contact") {
+            contact.style.display = "block";
+          }
+        });
+      });
+
+      // Learn More button
+      document.getElementById("learnMoreBtn").addEventListener("click", (e) => {
+        e.preventDefault();
+        homeSection.style.display = "block";
+        aboutText.style.display = "block";
+        gallery.style.display = "none";
+        contact.style.display = "none";
+        navLinks.forEach((l) => l.classList.remove("active"));
+        document
+          .querySelector('nav a[data-target="about"]')
+          .classList.add("active");
+      });
+    </script>
+  </body>
+</html>

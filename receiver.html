@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Available Food - Receiver</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; font-family:"Poppins",sans-serif; }
+    body {
+      background: url("image/food.jpg") no-repeat center center/cover;
+      min-height:100vh; display:flex; justify-content:center; align-items:flex-start; padding:40px 12px;
+    }
+    .container {
+      background:#fff; padding:24px 26px; border-radius:12px;
+      box-shadow:0 8px 26px rgba(0,0,0,0.12); width:100%; max-width:900px;
+      animation:fadeIn .4s ease;
+    }
+    h2 { color:#333; margin-bottom:8px; }
+    table { width:100%; border-collapse:collapse; margin-top:10px; font-size:15px; }
+    th,td { border:1px solid #e9e9e9; padding:10px 12px; text-align:center; }
+    th { background:#ff7e5f; color:#fff; font-weight:700; }
+    tr:nth-child(even) { background:#faf7f6; }
+    .small { font-size:13px; color:#666; margin-top:6px; }
+    a { display:inline-block; margin-top:12px; text-decoration:none; color:#ff7e5f; font-weight:600; }
+    a:hover { color:#eb5e28; }
+    @keyframes fadeIn { from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);} }
+    @media (max-width:720px){
+      table, thead, tbody, th, td, tr { display:block; }
+      thead { display:none; }
+      tr { margin-bottom:12px; border-radius:8px; overflow:hidden; box-shadow:0 6px 18px rgba(0,0,0,0.04); }
+      td { text-align:left; padding:10px 14px; border:none; border-bottom:1px solid #eee; position:relative; }
+      td:before { content: attr(data-label); font-weight:600; display:block; margin-bottom:6px; color:#333; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>🥗 Available Food Near You</h2>
+    <p class="small">Realtime list of foods donors have posted.</p>
+
+    <table aria-label="Available food list">
+      <thead>
+        <tr>
+          <th>Food Name</th>
+          <th>Quantity</th>
+          <th>Pickup Location</th>
+          <th>Phone Number</th>
+          <th>Added At</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="foodList"></tbody>
+    </table>
+
+    <a href="index.html">← Back to Login</a>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-app.js";
+    import { getDatabase, ref, onValue, remove, set, get } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyD0x4zRRQSi03eOfsdDpbDttNpmSiHmwiA",
+      authDomain: "foodproject-6f262.firebaseapp.com",
+      databaseURL: "https://foodproject-6f262-default-rtdb.firebaseio.com/",
+      projectId: "foodproject-6f262",
+      storageBucket: "foodproject-6f262.appspot.com",
+      messagingSenderId: "938936462693",
+      appId: "1:938936462693:web:8e63c156632c22f91ac58c"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const foodList = document.getElementById("foodList");
+
+    window.getFood = function(key, phone, pickup, donorName) {
+      const qtyInput = document.getElementById("qty-" + key);
+      const selectedQty = parseInt(qtyInput?.value, 10);
+
+      if (!selectedQty || selectedQty <= 0) {
+        alert("⚠️ Please enter a valid quantity.");
+        return;
+      }
+
+      const foodRef = ref(db, "foods/" + key);
+
+      get(foodRef).then((snapshot) => {
+        if (!snapshot.exists()) {
+          alert("❌ This food item is no longer available.");
+          return;
+        }
+
+        const food = snapshot.val();
+        const availableQty = parseInt(food.quantity, 10);
+
+        if (selectedQty > availableQty) {
+          alert(`⚠️ Only ${availableQty} unit(s) available. Please enter a valid quantity.`);
+          return;
+        }
+
+        if (confirm(`Are you sure you want to receive ${selectedQty} unit(s)?`)) {
+          if (selectedQty === availableQty) {
+            remove(foodRef).then(() => {
+              alert(`🎉 Food Received Successfully!\n\n👤 Donor: ${donorName}\n📞 Phone: ${phone}\n📍 Pickup: ${pickup}\n🧺 Quantity: ${selectedQty}`);
+            });
+          } else {
+            const newQty = availableQty - selectedQty;
+            set(foodRef, { ...food, quantity: newQty }).then(() => {
+              alert(`🎉 Food Received Successfully!\n\n👤 Donor: ${donorName}\n📞 Phone: ${phone}\n📍 Pickup: ${pickup}\n🧺 Quantity: ${selectedQty}`);
+            });
+          }
+        }
+      }).catch((err) => {
+        alert("❌ Error fetching food data: " + err.message);
+      });
+    };
+
+    onValue(ref(db, "foods"), (snapshot) => {
+      foodList.innerHTML = "";
+      if (!snapshot.exists()) {
+        foodList.innerHTML = `<tr><td colspan="6">No food items available currently.</td></tr>`;
+        return;
+      }
+
+      snapshot.forEach((childSnapshot) => {
+        const f = childSnapshot.val();
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td data-label="Food Name">${escapeHtml(f.foodName || "")}</td>
+          <td data-label="Quantity">${escapeHtml(f.quantity || "")}</td>
+          <td data-label="Pickup Location">${escapeHtml(f.pickup || "")}</td>
+          <td data-label="Phone Number">${escapeHtml(f.phone || "Not Provided")}</td>
+          <td data-label="Added At">${escapeHtml(f.addedAt || "")}</td>
+          <td data-label="Action">
+            <input type="number" min="1" max="${escapeHtml(f.quantity || 1)}" placeholder="Qty" id="qty-${childSnapshot.key}" style="width:60px; padding:6px; margin-bottom:6px; border:1px solid #ccc; border-radius:4px;" />
+            <br/>
+            <button onclick="getFood('${childSnapshot.key}', '${f.phone}', '${f.pickup}', '${f.donorName}')" style="padding:6px 12px; background:#ff7e5f; color:#fff; border:none; border-radius:6px; cursor:pointer;">
+              ✅ Get
+            </button>
+          </td>
+        `;
+        foodList.appendChild(row);
+      });
+    });
+
+    function escapeHtml(s){
+      return String(s)
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;");
+    }
+  </script>
+</body>
+</html>

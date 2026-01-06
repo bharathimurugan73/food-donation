@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Add Food - Donor</title>
+
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; font-family:"Poppins", sans-serif; }
+    body {
+        background: url("image/food.jpg") no-repeat center center/cover;  /* Removed the leading "/" */
+
+      min-height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+    }
+    .container {
+      background:white;
+      padding:30px 40px;
+      border-radius:15px;
+      box-shadow:0 6px 20px rgba(0,0,0,0.15);
+      max-width:450px;
+      width:92%;
+      text-align:center;
+      animation:fadeIn .5s ease-in-out;
+    }
+    h2 { color:#333; margin-bottom:10px; }
+    p.subtitle { color:#666; font-size:14px; margin-bottom:20px; }
+    form { display:flex; flex-direction:column; gap:12px; margin-top:8px; }
+    label { text-align:left; font-weight:600; font-size:14px; color:#333; }
+    input {
+      padding:10px; border:1.5px solid #ccc; border-radius:8px; transition:.2s; font-size:15px;
+    }
+    input:focus { border-color:#ff7e5f; outline:none; }
+    .btn {
+      background:#ff7e5f; color:#fff; border:none; padding:12px; border-radius:8px;
+      cursor:pointer; transition:.3s; font-size:15px; font-weight:600;
+    }
+    .btn:hover { background:#eb5e28; }
+    a { margin-top:12px; text-decoration:none; color:#ff7e5f; font-weight:600; }
+    a:hover{ color:#eb5e28; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>🍱 Add Available Food</h2>
+    <p class="subtitle">Donors: share what’s available so receivers can collect.</p>
+
+    <form id="foodForm">
+      <label for="foodName">Food Name</label>
+      <input type="text" id="foodName" name="foodName" required />
+      <label for="donorName">Your Name</label>
+      <input type="text" id="donorName" name="donorName" required />
+
+      <label for="quantity">Quantity</label>
+      <input type="text" id="quantity" name="quantity" required />
+
+      <label for="pickup">Pickup Address</label>
+      <input type="text" id="pickup" name="pickup" required />
+
+      <label for="phone">Contact Phone Number</label>
+      <input type="tel" id="phone" name="phone" required />
+
+      <button type="submit" class="btn">Add Food</button>
+    </form>
+
+    <a href="index.html">← Back to Home</a>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-app.js";
+    import { getDatabase, ref, push, set } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyD0x4zRRQSi03eOfsdDpbDttNpmSiHmwiA",
+      authDomain: "foodproject-6f262.firebaseapp.com",
+      databaseURL: "https://foodproject-6f262-default-rtdb.firebaseio.com/",
+      projectId: "foodproject-6f262",
+      storageBucket: "foodproject-6f262.appspot.com",
+      messagingSenderId: "938936462693",
+      appId: "1:938936462693:web:8e63c156632c22f91ac58c"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const foodForm = document.getElementById("foodForm");
+
+    foodForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const foodData = {
+        foodName: foodForm.foodName.value.trim(),
+        donorName: foodForm.donorName.value.trim(),
+       quantity: parseInt(foodForm.quantity.value.trim(), 10),
+        pickup: foodForm.pickup.value.trim(),
+        phone: foodForm.phone.value.trim(),
+        addedAt: new Date().toLocaleString()
+      };
+      localStorage.setItem("latestDonor", JSON.stringify({
+  donorName: foodData.donorName,
+  phone: foodData.phone,
+  pickup: foodData.pickup
+}));
+
+
+      try {
+        const newFoodRef = push(ref(db, "foods"));
+        await set(newFoodRef, foodData);
+        alert("✅ Food added successfully!");
+        foodForm.reset();
+      } catch (err) {
+        alert("❌ " + err.message);
+      }
+    });
+  </script>
+</body>
+</html>
